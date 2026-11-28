@@ -15,6 +15,9 @@ export type Avatar =
   | 'violin' | 'note' | 'clef' | 'star' | 'sun' | 'moon'
   | 'bird' | 'cat' | 'dog' | 'flower' | 'tree' | 'heart'
 
+/** How a player wants one kind of hint: Automatic (fades for learned notes), always On, or Off. */
+export type HintMode = 'auto' | 'on' | 'off'
+
 export interface Profile {
   id: string
   name: string
@@ -23,6 +26,9 @@ export interface Profile {
   yellowCents: number
   locale: Locale
   skipTuning: boolean
+  /** Missing on players saved before these settings existed: read them with `hintModes`. */
+  noteNameHint?: HintMode
+  fingeringHint?: HintMode
   createdAt: number
   updatedAt: number
   deletedAt: number | null

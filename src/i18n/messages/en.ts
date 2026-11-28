@@ -160,6 +160,9 @@ export const en: Messages = {
     greenCents: 'Green (cents)',
     yellowCents: 'Yellow (cents)',
     skipTuning: 'Skip the tuning screen',
+    noteNameHint: 'Note name above the notes',
+    fingeringHint: 'Violin drawing with string and finger',
+    hintModes: { auto: 'Automatic', on: 'Always', off: 'Off' },
     save: 'Save',
     saved: 'Saved.',
     deletePlayer: 'Delete player',
@@ -184,6 +187,10 @@ export const en: Messages = {
     centsQuestion: 'What is a cent?',
     cents: 'A cent is a hundredth of a semitone, so 50 cents is halfway to the next note. Smaller values are stricter.',
     skipTuning: 'Hides the tuning screen shown before each exercise.',
+    noteNameHint:
+      'Shows the name of each note (B, F♯) above it. Automatic hides it for notes played right five times in a row, and shows it again after a mistake or a long wait.',
+    fingeringHint:
+      'Shows a violin next to the music with the string to play and the finger number. Automatic hides it the same way as the note name.',
     a4: 'The pitch the app tunes to, normally 440 Hz. Change it only if your teacher or piano uses another one.',
     backup:
       'Export saves every player and all progress in a file. Import replaces the data in this browser with such a file, for example on a new device.',

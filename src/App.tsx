@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useI18n } from './i18n/I18nProvider'
 import { DEFAULT_A4_HZ, DEFAULT_TOLERANCES } from './music/pitch'
 import { DEFAULT_HINT_DELAY_MS, type SessionConfig } from './practice/wait-session'
-import { hintCounts, initialHintFor } from './progress/hints'
+import { hintCounts, hintModes, initialHintFor } from './progress/hints'
 import { parseExercise } from './score/abc'
 import type { HintState } from './store/records'
 import { useDb, useStorageAvailable } from './ui/DbProvider'
@@ -186,6 +186,7 @@ function PracticeRoute(props: { profileId: string; exerciseId: string; onExit: (
       exercise={parsed.exercise}
       title={exerciseTitle(t, data.record)}
       config={config}
+      hints={hintModes(data.profile ?? {})}
       progress={{ profileId, exerciseId }}
       onExit={onExit}
     />

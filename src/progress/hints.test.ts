@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import type { Exercise, Target } from '../score/exercise'
 import { noteKey, type Fingering } from '../music/fingering'
 import type { HintState, TargetResult } from '../store/records'
-import { LEARNED_AFTER, hintCounts, hintShown, initialHintFor, updateHintCounts } from './hints'
+import { LEARNED_AFTER, hintCounts, hintModes, hintShown, initialHintFor, updateHintCounts } from './hints'
 
 const A4: Fingering = { string: 'A', finger: 0, mark: null }
 const B4: Fingering = { string: 'A', finger: 1, mark: null }
@@ -82,4 +82,9 @@ test('hintShown: On always shows, Off never, Automatic follows the learned-note 
     expect(hintShown('off', auto)).toBe(false)
     expect(hintShown('auto', auto)).toBe(auto)
   }
+})
+
+test('hintModes: players saved before the hint settings existed get Automatic', () => {
+  expect(hintModes({})).toEqual({ noteName: 'auto', fingering: 'auto' })
+  expect(hintModes({ noteNameHint: 'off', fingeringHint: 'on' })).toEqual({ noteName: 'off', fingering: 'on' })
 })

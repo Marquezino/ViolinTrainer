@@ -178,6 +178,9 @@ export interface Messages {
     greenCents: string
     yellowCents: string
     skipTuning: string
+    noteNameHint: string
+    fingeringHint: string
+    hintModes: { auto: string; on: string; off: string }
     save: string
     saved: string
     deletePlayer: string
@@ -203,6 +206,8 @@ export interface Messages {
     centsQuestion: string
     cents: string
     skipTuning: string
+    noteNameHint: string
+    fingeringHint: string
     a4: string
     backup: string
   }
