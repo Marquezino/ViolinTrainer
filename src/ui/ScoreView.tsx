@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import abcjs from 'abcjs'
 import type { TuneObject } from 'abcjs'
 import { useI18n } from '../i18n/I18nProvider'
-import { pitchClassName } from '../music/pitch'
+import { pitchClassName, spelledName } from '../music/pitch'
 import type { WaitSessionState } from '../practice/wait-session'
 import { hintShown, type HintMode } from '../progress/hints'
 
@@ -89,7 +89,9 @@ export function ScoreView({ session, noteNameHint }: { session: WaitSessionState
         text.setAttribute('x', String(box.x + box.width / 2))
         text.setAttribute('y', String(box.y - 8))
         text.setAttribute('text-anchor', 'middle')
-        text.textContent = pitchClassName(target.midi, exercise.preferFlats, t.noteNames)
+        text.textContent = target.spelling
+          ? spelledName(target.spelling, t.noteNames)
+          : pitchClassName(target.midi, exercise.preferFlats, t.noteNames)
         group.parentNode?.appendChild(text)
       }
     })

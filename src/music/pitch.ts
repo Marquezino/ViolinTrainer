@@ -76,6 +76,31 @@ export function noteName(midi: number, preferFlats: boolean, names: NoteNames = 
   return `${pitchClassName(midi, preferFlats, names)}${octave}`
 }
 
+/** How a note is written: its letter (C = 0 ... B = 6) and accidental in semitones (♭ = -1, ♯ = 1). */
+export interface Spelling {
+  letter: number
+  alter: number
+}
+
+const ALTER_SIGNS: Record<number, string> = { [-2]: '𝄫', [-1]: '♭', 0: '', 1: '♯', 2: '𝄪' }
+const NATURAL_SEMITONES = [0, 2, 4, 5, 7, 9, 11]
+
+/** The name of a written note, as it appears on the staff (C♯ stays C♯ even in a flat key). */
+export function spelledName(s: Spelling, names: NoteNames = LETTER_NOTE_NAMES): string {
+  return `${names[s.letter]}${ALTER_SIGNS[s.alter]}`
+}
+
+/**
+ * The spelling of a note from its staff position (0 = middle C, as abcjs counts) and its sounding
+ * MIDI pitch, or null when they do not fit a letter with at most a double accidental.
+ */
+export function spellingOf(staffPosition: number, midi: number): Spelling | null {
+  const letter = ((staffPosition % 7) + 7) % 7
+  const natural = 60 + 12 * Math.floor(staffPosition / 7) + NATURAL_SEMITONES[letter]
+  const alter = midi - natural
+  return Math.abs(alter) <= 2 ? { letter, alter } : null
+}
+
 /** The note's name without an octave number (Si, F♯), as a reader names it on the staff. */
 export function pitchClassName(midi: number, preferFlats: boolean, names: NoteNames = LETTER_NOTE_NAMES): string {
   const pitchClass = ((midi % 12) + 12) % 12
