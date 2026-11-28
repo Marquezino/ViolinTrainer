@@ -55,6 +55,11 @@ export function stringName(s: ViolinString, names: NoteNames = LETTER_NOTE_NAMES
   return names[STRING_LETTER[s]]
 }
 
+/** Semitones from the open string to the note: where the finger sits on the fingerboard. */
+export function semitonesAboveString(midi: number, f: Fingering): number {
+  return midi - OPEN_STRING_MIDI[f.string]
+}
+
 /** Identifies a note as the reader learns it: pitch plus where it is played. */
 export function noteKey(midi: number, f: Fingering): string {
   return `${midi}:${f.string}${f.finger}`

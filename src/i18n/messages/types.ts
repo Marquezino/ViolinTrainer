@@ -1,6 +1,7 @@
 import type { MicrophoneError, VoiceProcessing } from '../../audio/microphone'
 import type { BuiltinUnitId } from '../../exercises/builtin-units'
 import type { SampleId } from '../../exercises/samples'
+import type { FingerMark } from '../../music/fingering'
 import type { NoteNames, ToleranceProblem } from '../../music/pitch'
 import type { AbcProblem, AbcProblemCode } from '../../score/exercise'
 import type { BackupProblem } from '../../store/backup'
@@ -66,6 +67,13 @@ export interface Messages {
     outOfTune: string
     summary: (points: number, maxPoints: number, f: Formatters) => string
     starsLabel: (stars: number, maxStars: number, f: Formatters) => string
+  }
+
+  /** The violin fingerboard drawing for the current note. `string` is the already translated string name. */
+  fingerboard: {
+    caption: (string: string, finger: number, mark: FingerMark) => string
+    openString: (string: string) => string
+    outsideFirstPosition: string
   }
 
   needle: {

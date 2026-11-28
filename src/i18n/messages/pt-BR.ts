@@ -53,6 +53,12 @@ export const ptBR: Messages = {
     starsLabel: (stars, maxStars, f) => `${f.number(stars)} de ${count(maxStars, 'estrela', 'estrelas', f)}`,
   },
 
+  fingerboard: {
+    caption: (string, finger, mark) => `Corda ${string}, dedo ${finger}${mark === 'low' ? ' baixo' : mark === 'high' ? ' alto' : ''}`,
+    openString: (string) => `Corda ${string} solta`,
+    outsideFirstPosition: 'Fora da primeira posição',
+  },
+
   needle: {
     prompt: 'Toque a nota destacada',
     playing: (note) => `Você está tocando ${note}`,

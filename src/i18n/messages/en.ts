@@ -52,6 +52,12 @@ export const en: Messages = {
     starsLabel: (stars, maxStars, f) => `${f.number(stars)} of ${count(maxStars, 'star', 'stars', f)}`,
   },
 
+  fingerboard: {
+    caption: (string, finger, mark) => `${string} string, finger ${finger}${mark === 'low' ? ' low' : mark === 'high' ? ' high' : ''}`,
+    openString: (string) => `${string} string, open`,
+    outsideFirstPosition: 'Outside first position',
+  },
+
   needle: {
     prompt: 'Play the highlighted note',
     playing: (note) => `You are playing ${note}`,

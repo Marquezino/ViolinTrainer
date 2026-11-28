@@ -5,6 +5,7 @@ import {
   defaultFingering,
   fingeringWithFinger,
   noteKey,
+  semitonesAboveString,
   stringName,
 } from './fingering'
 import { SOLFEGE_NOTE_NAMES } from './pitch'
@@ -56,6 +57,15 @@ describe('fingeringWithFinger', () => {
   test('impossible combinations return null', () => {
     expect(fingeringWithFinger(71, 3)).toBeNull() // B4 is never 3rd finger in first position
     expect(fingeringWithFinger(55, 4)).toBeNull()
+  })
+})
+
+describe('semitonesAboveString (where the finger dot sits)', () => {
+  test('low and high fingers sit at their own semitone', () => {
+    expect(semitonesAboveString(71, { string: 'A', finger: 1, mark: null })).toBe(2) // B4
+    expect(semitonesAboveString(72, { string: 'A', finger: 2, mark: 'low' })).toBe(3) // C5, next to 1
+    expect(semitonesAboveString(73, { string: 'A', finger: 2, mark: 'high' })).toBe(4) // C♯5, next to 3
+    expect(semitonesAboveString(76, { string: 'E', finger: 0, mark: null })).toBe(0) // open E
   })
 })
 
