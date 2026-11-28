@@ -72,8 +72,13 @@ const FLAT_SPELLING: [number, Accidental][] = [
 ]
 
 export function noteName(midi: number, preferFlats: boolean, names: NoteNames = LETTER_NOTE_NAMES): string {
+  const octave = Math.floor(midi / 12) - 1
+  return `${pitchClassName(midi, preferFlats, names)}${octave}`
+}
+
+/** The note's name without an octave number (Si, F♯), as a reader names it on the staff. */
+export function pitchClassName(midi: number, preferFlats: boolean, names: NoteNames = LETTER_NOTE_NAMES): string {
   const pitchClass = ((midi % 12) + 12) % 12
   const [letter, accidental] = (preferFlats ? FLAT_SPELLING : SHARP_SPELLING)[pitchClass]
-  const octave = Math.floor(midi / 12) - 1
-  return `${names[letter]}${accidental}${octave}`
+  return `${names[letter]}${accidental}`
 }

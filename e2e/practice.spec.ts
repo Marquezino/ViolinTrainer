@@ -7,7 +7,7 @@ test('open strings through the fake microphone: colors, red marker, yellow, star
   await addProfile(page, 'Player A')
   await page.getByRole('button', { name: 'Open strings' }).click()
   await expect(page.locator('.score svg')).toBeVisible()
-  await expect(page.locator('.vt-hint').first()).toHaveText('G 0') // the preview already shows the first hint
+  await expect(page.locator('.vt-hint').first()).toHaveText('G') // the preview already shows the first hint
   await page.getByRole('button', { name: 'Start' }).click()
   await expect(page.getByText('Stay quiet')).toBeVisible()
   await expect(page.getByText('Play the highlighted note')).toBeVisible({ timeout: 10_000 })

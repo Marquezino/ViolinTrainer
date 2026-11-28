@@ -33,6 +33,14 @@ export function updateHintCounts(
   return next
 }
 
+/** How a player wants one kind of hint: Automatic (fades for learned notes), always On, or Off. */
+export type HintMode = 'auto' | 'on' | 'off'
+
+/** Whether a hint shows, given its mode and the Automatic rule's verdict for this note right now. */
+export function hintShown(mode: HintMode, autoVisible: boolean): boolean {
+  return mode === 'on' || (mode === 'auto' && autoVisible)
+}
+
 /** For `SessionConfig.initialHint`: show the hint unless the note is learned. */
 export function initialHintFor(counts: Map<string, number>): (target: Target) => boolean {
   return (target) => {

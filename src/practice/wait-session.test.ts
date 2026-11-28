@@ -90,12 +90,14 @@ describe('wait session', () => {
     expect(onTick(s, 9000).events).toEqual([{ type: 'hintShown', index: 1 }])
   })
 
-  test('notes without a fingering never show a hint', () => {
-    let s = startSession(exerciseOf([90]), { ...config, initialHint: () => true }, 0)
+  test('notes without a first-position fingering still get hints (the note name)', () => {
+    expect(startSession(exerciseOf([90]), { ...config, initialHint: () => true }, 0).targets[0].hintVisible).toBe(true)
+    const s = startSession(exerciseOf([90]), config, 0)
     expect(s.targets[0].hintVisible).toBe(false)
-    expect(onTick(s, 99999).events).toEqual([])
-    s = onNote(s, { hz: midiToHz(89), timeMs: 10 }).state
-    expect(s.targets[0].hintVisible).toBe(false)
+    expect(onTick(s, 99999).events).toEqual([{ type: 'hintShown', index: 0 }])
+    const step = onNote(s, { hz: midiToHz(89), timeMs: 10 })
+    expect(step.events.map((e) => e.type)).toEqual(['rejected', 'hintShown'])
+    expect(step.state.targets[0].hintVisible).toBe(true)
   })
 
   test('initialHint decides the starting hints', () => {

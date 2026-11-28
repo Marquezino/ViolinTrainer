@@ -58,7 +58,7 @@ export function PracticeScreen(props: {
         <h1>{title}</h1>
       </header>
 
-      <ScoreView session={active ? snapshot.session : preview} />
+      <ScoreView session={active ? snapshot.session : preview} noteNameHint="auto" />
 
       {status === 'idle' && (
         <section className="panel">

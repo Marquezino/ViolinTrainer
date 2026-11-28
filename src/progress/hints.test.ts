@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import type { Exercise, Target } from '../score/exercise'
 import { noteKey, type Fingering } from '../music/fingering'
 import type { HintState, TargetResult } from '../store/records'
-import { LEARNED_AFTER, hintCounts, initialHintFor, updateHintCounts } from './hints'
+import { LEARNED_AFTER, hintCounts, hintShown, initialHintFor, updateHintCounts } from './hints'
 
 const A4: Fingering = { string: 'A', finger: 0, mark: null }
 const B4: Fingering = { string: 'A', finger: 1, mark: null }
@@ -74,4 +74,12 @@ test('hintCounts reads stored states', () => {
   const counts = hintCounts(states)
   expect(counts.get(keyA)).toBe(5)
   expect(counts.size).toBe(2)
+})
+
+test('hintShown: On always shows, Off never, Automatic follows the learned-note rule', () => {
+  for (const auto of [true, false]) {
+    expect(hintShown('on', auto)).toBe(true)
+    expect(hintShown('off', auto)).toBe(false)
+    expect(hintShown('auto', auto)).toBe(auto)
+  }
 })
