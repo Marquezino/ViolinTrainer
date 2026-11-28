@@ -259,6 +259,33 @@ describe('PracticeEngine with synthetic performances', () => {
     expect(s.noiseProblem).toBe('playing')
   })
 
+  /** Soft talking: short syllables whose pitch glides, as in speech, with pauses between. */
+  function talking(amplitude: number) {
+    const voice = [1, 0.8, 0.6, 0.4, 0.3, 0.2]
+    const syllables: [number, number, number][] = [
+      [240, 200, 160], [220, 210, 220], [260, 215, 180], [230, 225, 200], [250, 205, 170], [215, 200, 240], [235, 220, 200],
+    ]
+    const speech = concat(
+      ...syllables.map(([hz, endHz, ms]) =>
+        concat(tone({ hz, endHz, ms, harmonics: voice, amplitude, attackMs: 20, releaseMs: 30 }), silence(70)),
+      ),
+      silence(300),
+    )
+    return speech.slice(0, Math.round(2.1 * SAMPLE_RATE))
+  }
+
+  test.each([0.003, 0.01, 0.02])('someone talking softly (amplitude %f) during the room check does not block practice', (amplitude) => {
+    const s = run(exercise('A |]'), note(69), talking(amplitude))
+    expect(s.noiseProblem).toBeNull()
+    expect(s.phase).toBe('finished')
+  })
+
+  test('a short note played during the room check still blocks practice', () => {
+    const room = concat(silence(800), tone({ hz: 440, ms: 300, harmonics: VIOLIN_HARMONICS }), silence(1000))
+    const s = run(exercise('A |]'), note(69), room)
+    expect(s.noiseProblem).toBe('playing')
+  })
+
   test('a loud unpitched room reports loudness, not playing', () => {
     expect(run(exercise('A |]'), note(69), noise(2100, 0.1)).noiseProblem).toBe('loud')
   })

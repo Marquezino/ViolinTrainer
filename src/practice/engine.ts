@@ -1,5 +1,5 @@
 import type { TimedFrame } from '../analysis/frame-analyzer'
-import { MAX_PITCHED_FRACTION, NOISE_CHECK_MS, isPitched, isTooNoisy, noiseFloorDb } from '../analysis/level'
+import { NOISE_CHECK_MS, isTooNoisy, noiseFloorDb } from '../analysis/level'
 import {
   DEFAULT_TRACKER_CONFIG,
   NoteTracker,
@@ -56,7 +56,16 @@ export class PracticeEngine {
   private readonly sessionConfig: SessionConfig
   private readonly smoother = new PitchSmoother(100)
   private readonly levels: number[] = []
-  private pitchedFrames = 0
+  /**
+   * Listens for playing during the room check: someone is playing when it confirms a note, however
+   * soft. Talking glides in pitch and gives no note, so it does not block practice.
+   */
+  private readonly checkTracker = new NoteTracker({
+    ...DEFAULT_TRACKER_CONFIG,
+    noiseFloorDb: -Infinity,
+    minLevelDb: -Infinity,
+  })
+  private heardNote = false
   private firstFrameMs: number | null = null
   private tracker: NoteTracker | null = null
   private trackerConfig: TrackerConfig | null = null
@@ -94,14 +103,14 @@ export class PracticeEngine {
   private measureNoise(frame: TimedFrame): void {
     this.firstFrameMs ??= frame.timeMs
     this.levels.push(frame.rmsDb)
-    if (isPitched(frame)) this.pitchedFrames++
+    if (this.checkTracker.push(frame, frame.timeMs)) this.heardNote = true
     const elapsed = frame.timeMs - this.firstFrameMs
     if (elapsed < NOISE_CHECK_MS) {
       this.current = { ...this.current, noiseCheckProgress: elapsed / NOISE_CHECK_MS }
       return
     }
     const floor = noiseFloorDb(this.levels)
-    const playing = this.pitchedFrames > MAX_PITCHED_FRACTION * this.levels.length
+    const playing = this.heardNote
     if (playing || isTooNoisy(floor)) {
       const noiseProblem: NoiseProblem = playing ? 'playing' : 'loud'
       this.current = { ...this.current, phase: 'tooNoisy', noiseCheckProgress: 1, noiseFloorDb: floor, noiseProblem }
