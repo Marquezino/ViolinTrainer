@@ -13,7 +13,7 @@ test('switching to Portuguese on the path translates the app and is remembered',
   await expect(page.getByRole('heading', { name: 'Primeiros passos' })).toBeVisible()
   await page.getByRole('button', { name: 'Cordas soltas' }).click()
   await expect(page.getByRole('heading', { name: 'Cordas soltas' })).toBeVisible()
-  await expect(page.locator('.vt-hint').first()).toHaveText('Sol 0')
+  await expect(page.locator('.vt-hint').first()).toHaveText('Sol')
   await expect(page.getByText('fique em silêncio por dois segundos')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Começar' })).toBeVisible()
 })

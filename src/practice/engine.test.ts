@@ -14,6 +14,7 @@ import {
   rumble,
   silence,
   tone,
+  withGain,
 } from '../test-support/synth'
 import { PracticeEngine } from './engine'
 import { DEFAULT_HINT_DELAY_MS, startSession, type SessionConfig } from './wait-session'
@@ -69,6 +70,18 @@ describe('PracticeEngine with synthetic performances', () => {
     expect(s.phase).toBe('finished')
     expect(s.session.targets[1]).toMatchObject({ color: 'green', redAttempts: 1 })
     expect(s.result?.points).toBe(3)
+  })
+
+  test('holding an accepted note much longer, as its level fades and swells, is no attempt at the next note', () => {
+    const longBow = withGain(tone({ hz: midiToHz(69), ms: 4000, harmonics: VIOLIN_HARMONICS }), (t) =>
+      t < 2500 ? -10 * (t / 2500) : -10 + 6 * ((t - 2500) / 1500) + 1.5 * Math.sin((2 * Math.PI * 3 * t) / 1000),
+    )
+    const s = run(exercise('A B |]'), concat(longBow, silence(60), note(71)))
+    expect(s.phase).toBe('finished')
+    expect(s.session.targets.map((t) => [t.color, t.redAttempts])).toEqual([
+      ['green', 0],
+      ['green', 0],
+    ])
   })
 
   test('PRECISION: a wrong note never advances the cursor', () => {
@@ -243,6 +256,33 @@ describe('PracticeEngine with synthetic performances', () => {
     const soft = tone({ hz: 440, ms: 2100, harmonics: VIOLIN_HARMONICS, amplitude: 0.002 })
     const s = run(exercise('A |]'), note(69, 400, 0), soft)
     expect(s.phase).toBe('tooNoisy')
+    expect(s.noiseProblem).toBe('playing')
+  })
+
+  /** Soft talking: short syllables whose pitch glides, as in speech, with pauses between. */
+  function talking(amplitude: number) {
+    const voice = [1, 0.8, 0.6, 0.4, 0.3, 0.2]
+    const syllables: [number, number, number][] = [
+      [240, 200, 160], [220, 210, 220], [260, 215, 180], [230, 225, 200], [250, 205, 170], [215, 200, 240], [235, 220, 200],
+    ]
+    const speech = concat(
+      ...syllables.map(([hz, endHz, ms]) =>
+        concat(tone({ hz, endHz, ms, harmonics: voice, amplitude, attackMs: 20, releaseMs: 30 }), silence(70)),
+      ),
+      silence(300),
+    )
+    return speech.slice(0, Math.round(2.1 * SAMPLE_RATE))
+  }
+
+  test.each([0.003, 0.01, 0.02])('someone talking softly (amplitude %f) during the room check does not block practice', (amplitude) => {
+    const s = run(exercise('A |]'), note(69), talking(amplitude))
+    expect(s.noiseProblem).toBeNull()
+    expect(s.phase).toBe('finished')
+  })
+
+  test('a short note played during the room check still blocks practice', () => {
+    const room = concat(silence(800), tone({ hz: 440, ms: 300, harmonics: VIOLIN_HARMONICS }), silence(1000))
+    const s = run(exercise('A |]'), note(69), room)
     expect(s.noiseProblem).toBe('playing')
   })
 

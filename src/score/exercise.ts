@@ -1,3 +1,4 @@
+import type { Spelling } from '../music/pitch'
 import type { Finger, Fingering } from '../music/fingering'
 
 export interface Target {
@@ -7,6 +8,8 @@ export interface Target {
   durationWhole: number
   /** Null when the note is outside first position: no hint is shown. */
   fingering: Fingering | null
+  /** How the note is written on the staff; missing on hand-built targets (name it from the pitch). */
+  spelling?: Spelling | null
   /**
    * Character offsets in the ABC source of the note and of each note tied to it; they link the
    * target to its rendered elements.

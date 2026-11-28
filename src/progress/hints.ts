@@ -1,6 +1,8 @@
 import { noteKey } from '../music/fingering'
 import type { Exercise, Target } from '../score/exercise'
-import type { HintState, TargetResult } from '../store/records'
+import type { HintMode, HintState, Profile, TargetResult } from '../store/records'
+
+export type { HintMode }
 
 /** A note is learned, and its fingering hint hidden, after this many first-try greens in a row. */
 export const LEARNED_AFTER = 5
@@ -31,6 +33,21 @@ export function updateHintCounts(
     else if (result.color === 'green') next.set(key, (next.get(key) ?? 0) + 1)
   }
   return next
+}
+
+export interface HintModes {
+  noteName: HintMode
+  fingering: HintMode
+}
+
+/** A player's hint settings; Automatic where none is saved. */
+export function hintModes(p: Pick<Profile, 'noteNameHint' | 'fingeringHint'>): HintModes {
+  return { noteName: p.noteNameHint ?? 'auto', fingering: p.fingeringHint ?? 'auto' }
+}
+
+/** Whether a hint shows, given its mode and the Automatic rule's verdict for this note right now. */
+export function hintShown(mode: HintMode, autoVisible: boolean): boolean {
+  return mode === 'on' || (mode === 'auto' && autoVisible)
 }
 
 /** For `SessionConfig.initialHint`: show the hint unless the note is learned. */

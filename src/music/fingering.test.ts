@@ -3,9 +3,10 @@ import {
   FIRST_POSITION_HIGHEST_MIDI,
   FIRST_POSITION_LOWEST_MIDI,
   defaultFingering,
-  fingeringLabel,
   fingeringWithFinger,
   noteKey,
+  semitonesAboveString,
+  stringName,
 } from './fingering'
 import { SOLFEGE_NOTE_NAMES } from './pitch'
 
@@ -59,13 +60,20 @@ describe('fingeringWithFinger', () => {
   })
 })
 
+describe('semitonesAboveString (where the finger dot sits)', () => {
+  test('low and high fingers sit at their own semitone', () => {
+    expect(semitonesAboveString(71, { string: 'A', finger: 1, mark: null })).toBe(2) // B4
+    expect(semitonesAboveString(72, { string: 'A', finger: 2, mark: 'low' })).toBe(3) // C5, next to 1
+    expect(semitonesAboveString(73, { string: 'A', finger: 2, mark: 'high' })).toBe(4) // C♯5, next to 3
+    expect(semitonesAboveString(76, { string: 'E', finger: 0, mark: null })).toBe(0) // open E
+  })
+})
+
 describe('labels and keys', () => {
-  test('label shows string, finger and mark', () => {
-    expect(fingeringLabel({ string: 'A', finger: 2, mark: 'high' })).toBe('A 2↑')
-    expect(fingeringLabel({ string: 'D', finger: 1, mark: 'low' })).toBe('D 1↓')
-    expect(fingeringLabel({ string: 'E', finger: 0, mark: null })).toBe('E 0')
-    expect(fingeringLabel({ string: 'A', finger: 2, mark: 'high' }, SOLFEGE_NOTE_NAMES)).toBe('Lá 2↑')
-    expect(fingeringLabel({ string: 'G', finger: 0, mark: null }, SOLFEGE_NOTE_NAMES)).toBe('Sol 0')
+  test('string names follow the note-name language', () => {
+    expect(stringName('A')).toBe('A')
+    expect(stringName('A', SOLFEGE_NOTE_NAMES)).toBe('Lá')
+    expect(stringName('G', SOLFEGE_NOTE_NAMES)).toBe('Sol')
   })
 
   test('note key distinguishes the same pitch on different strings', () => {

@@ -7,6 +7,7 @@ import type { EngineSnapshot } from '../practice/engine'
 import { startSession, type SessionConfig } from '../practice/wait-session'
 import { celebrationsFor, goalJustReached, type ProgressSummary } from '../progress/celebrations'
 import { localDay } from '../progress/days'
+import { hintShown, type HintModes } from '../progress/hints'
 import { activeMsByDay, goalMinutesOn, type ProfileHistory } from '../progress/history'
 import { streaks } from '../progress/streaks'
 import { bestStars } from '../progress/unlocking'
@@ -14,6 +15,7 @@ import type { Exercise } from '../score/exercise'
 import { loadHistory } from '../store/history'
 import { attemptFrom } from '../store/runs'
 import { Celebration } from './Celebration'
+import { FingerboardView } from './FingerboardView'
 import { useDb } from './DbProvider'
 import { ScoreView } from './ScoreView'
 import { StreakBadges } from './StreakBadges'
@@ -33,16 +35,19 @@ export function PracticeScreen(props: {
   exercise: Exercise
   title: string
   config: SessionConfig
+  hints: HintModes
   progress?: PracticeProgress
   onExit: () => void
 }) {
-  const { exercise, title, config, progress, onExit } = props
+  const { exercise, title, config, hints, progress, onExit } = props
   const { t } = useI18n()
   const { status, error, snapshot, voiceProcessingOn, start } = usePractice(exercise, config)
   const preview = useMemo(() => startSession(exercise, config, 0), [exercise, config])
   const active = status !== 'idle' && status !== 'error' && snapshot !== null
   // Wall-clock time of the last Start: attempts from before it are "before this run".
   const [runStartedAt, setRunStartedAt] = useState(() => Date.now())
+  const session = active ? snapshot.session : preview
+  const currentTarget = session.finished ? null : session.exercise.targets[session.cursor]
   const begin = useCallback(() => {
     setRunStartedAt(Date.now())
     void start()
@@ -58,7 +63,16 @@ export function PracticeScreen(props: {
         <h1>{title}</h1>
       </header>
 
-      <ScoreView session={active ? snapshot.session : preview} />
+      <div className="score-row">
+        <ScoreView session={session} noteNameHint={hints.noteName} />
+        {hints.fingering !== 'off' && (
+          <FingerboardView
+            midi={currentTarget?.midi ?? null}
+            fingering={currentTarget?.fingering ?? null}
+            visible={currentTarget !== null && hintShown(hints.fingering, session.targets[session.cursor].hintVisible)}
+          />
+        )}
+      </div>
 
       {status === 'idle' && (
         <section className="panel">

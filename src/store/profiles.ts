@@ -76,7 +76,7 @@ export async function updateProfile(
   db: VtDatabase,
   id: string,
   patch: Partial<
-    Pick<Profile, 'name' | 'avatar' | 'greenCents' | 'yellowCents' | 'locale' | 'skipTuning'>
+    Pick<Profile, 'name' | 'avatar' | 'greenCents' | 'yellowCents' | 'locale' | 'skipTuning' | 'noteNameHint' | 'fingeringHint'>
   >,
   now: number,
 ): Promise<void> {

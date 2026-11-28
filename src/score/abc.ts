@@ -7,6 +7,7 @@ import {
   type Finger,
 } from '../music/fingering'
 import { HIGHEST_DETECTABLE_MIDI } from '../analysis/frame-analyzer'
+import { spellingOf } from '../music/pitch'
 import type { AbcProblem, Exercise, ParseResult, Target } from './exercise'
 
 /** Runtime fields abcjs sets on note elements that its type definitions leave out. */
@@ -146,6 +147,7 @@ export function exerciseFromTune(tune: TuneObject, abc: string): ParseResult {
         midi,
         durationWhole: note.duration,
         fingering,
+        spelling: spellingOf(pitchNumber, midi),
         sourceStarts: [note.startChar],
       })
     }

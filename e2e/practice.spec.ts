@@ -7,7 +7,7 @@ test('open strings through the fake microphone: colors, red marker, yellow, star
   await addProfile(page, 'Player A')
   await page.getByRole('button', { name: 'Open strings' }).click()
   await expect(page.locator('.score svg')).toBeVisible()
-  await expect(page.locator('.vt-hint').first()).toHaveText('G 0') // the preview already shows the first hint
+  await expect(page.locator('.vt-hint').first()).toHaveText('G') // the preview already shows the first hint
   await page.getByRole('button', { name: 'Start' }).click()
   await expect(page.getByText('Stay quiet')).toBeVisible()
   await expect(page.getByText('Play the highlighted note')).toBeVisible({ timeout: 10_000 })
@@ -88,4 +88,28 @@ test('leaving mid-exercise releases the microphone, and the next exercise can st
   await page.getByRole('button', { name: 'Start' }).click()
   await expect(page.getByText('Play the highlighted note')).toBeVisible({ timeout: 10_000 })
   expect(errors).toEqual([])
+})
+
+test('hints: note name above the notes and violin drawing, each can be turned off per player', async ({ page }) => {
+  await addProfile(page, 'Player A')
+  await page.getByRole('button', { name: 'Open strings' }).click()
+  await expect(page.locator('.vt-hint').first()).toHaveText('G')
+  await expect(page.getByRole('img', { name: 'G string, open' })).toBeVisible()
+  await expect(page.locator('.fingerboard figcaption')).toHaveText('G string, open')
+
+  await page.getByRole('button', { name: '← Path' }).click()
+  await page.getByRole('button', { name: '← Players' }).click()
+  await page.getByRole('button', { name: 'Settings' }).click()
+  const form = page.getByRole('group', { name: 'Player A' })
+  await form.getByRole('combobox', { name: 'Note name above the notes' }).selectOption('off')
+  await form.getByRole('combobox', { name: 'Violin drawing with string and finger' }).selectOption('off')
+  await form.getByRole('button', { name: 'Save' }).click()
+  await expect(form.getByText('Saved.')).toBeVisible()
+
+  await page.getByRole('button', { name: '← Players' }).click()
+  await page.getByRole('button', { name: 'Player A' }).click()
+  await page.getByRole('button', { name: 'Open strings' }).click()
+  await expect(page.locator('.score svg')).toBeVisible()
+  await expect(page.locator('.vt-hint')).toHaveCount(0)
+  await expect(page.locator('.fingerboard')).toHaveCount(0)
 })

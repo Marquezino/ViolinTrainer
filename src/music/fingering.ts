@@ -50,9 +50,14 @@ export function fingeringWithFinger(midi: number, finger: Finger): Fingering | n
   return candidates(midi).find((f) => f.finger === finger) ?? null
 }
 
-export function fingeringLabel(f: Fingering, names: NoteNames = LETTER_NOTE_NAMES): string {
-  const mark = f.mark === 'low' ? '↓' : f.mark === 'high' ? '↑' : ''
-  return `${names[STRING_LETTER[f.string]]} ${f.finger}${mark}`
+/** The open string's name in the reader's note names (Lá, A). */
+export function stringName(s: ViolinString, names: NoteNames = LETTER_NOTE_NAMES): string {
+  return names[STRING_LETTER[s]]
+}
+
+/** Semitones from the open string to the note: where the finger sits on the fingerboard. */
+export function semitonesAboveString(midi: number, f: Fingering): number {
+  return midi - OPEN_STRING_MIDI[f.string]
 }
 
 /** Identifies a note as the reader learns it: pitch plus where it is played. */

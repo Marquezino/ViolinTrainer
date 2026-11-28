@@ -28,6 +28,7 @@ import { AVATAR_SYMBOLS, AVATARS } from './Avatar'
 import { useDb } from './DbProvider'
 import { downloadBackup } from './download-backup'
 import { Field, HelpTip } from './HelpTip'
+import { hintModes, type HintMode } from '../progress/hints'
 import { LanguageMenu } from './LanguageMenu'
 
 export const A4_MIN = 415
@@ -158,6 +159,25 @@ function AddProfileForm({ used }: { used: Avatar[] }) {
 
 type ProfileProblem = { kind: 'tolerance'; problem: ToleranceProblem } | { kind: 'name' }
 
+const HINT_MODES: HintMode[] = ['auto', 'on', 'off']
+
+function HintModeSelect(props: { label: string; help: string; value: HintMode; onChange: (mode: HintMode) => void }) {
+  const { t } = useI18n()
+  return (
+    <Field label={props.label} help={props.help}>
+      {(id) => (
+        <select id={id} value={props.value} onChange={(e) => props.onChange(e.target.value as HintMode)}>
+          {HINT_MODES.map((m) => (
+            <option key={m} value={m}>
+              {t.settings.hintModes[m]}
+            </option>
+          ))}
+        </select>
+      )}
+    </Field>
+  )
+}
+
 function ProfileForm({ profile, goalMinutes }: { profile: Profile; goalMinutes: number }) {
   const { t } = useI18n()
   const db = useDb()
@@ -167,6 +187,7 @@ function ProfileForm({ profile, goalMinutes }: { profile: Profile; goalMinutes: 
   const [green, setGreen] = useState(String(profile.greenCents))
   const [yellow, setYellow] = useState(String(profile.yellowCents))
   const [skipTuning, setSkipTuning] = useState(profile.skipTuning)
+  const [hints, setHints] = useState(() => hintModes(profile))
   const [problem, setProblem] = useState<ProfileProblem | null>(null)
   const [saved, setSaved] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
@@ -190,7 +211,7 @@ function ProfileForm({ profile, goalMinutes }: { profile: Profile; goalMinutes: 
     }
     setProblem(null)
     const now = Date.now()
-    await updateProfile(db, profile.id, { name: trimmed, avatar, ...tolerances, skipTuning }, now)
+    await updateProfile(db, profile.id, { name: trimmed, avatar, ...tolerances, skipTuning, noteNameHint: hints.noteName, fingeringHint: hints.fingering }, now)
     if (goal !== goalMinutes) await setGoal(db, profile.id, goal, localDay(now), now)
     setSaved(true)
   }
@@ -234,6 +255,18 @@ function ProfileForm({ profile, goalMinutes }: { profile: Profile; goalMinutes: 
           {t.help.centsQuestion}
           <HelpTip label={t.help.centsQuestion} text={t.help.cents} />
         </p>
+        <HintModeSelect
+          label={t.settings.noteNameHint}
+          help={t.help.noteNameHint}
+          value={hints.noteName}
+          onChange={(noteName) => setHints({ ...hints, noteName })}
+        />
+        <HintModeSelect
+          label={t.settings.fingeringHint}
+          help={t.help.fingeringHint}
+          value={hints.fingering}
+          onChange={(fingering) => setHints({ ...hints, fingering })}
+        />
         <span className="with-help">
           <label className="checkbox">
             <input type="checkbox" checked={skipTuning} onChange={(e) => setSkipTuning(e.target.checked)} />

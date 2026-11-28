@@ -53,6 +53,12 @@ export const ptBR: Messages = {
     starsLabel: (stars, maxStars, f) => `${f.number(stars)} de ${count(maxStars, 'estrela', 'estrelas', f)}`,
   },
 
+  fingerboard: {
+    caption: (string, finger, mark) => `Corda ${string}, dedo ${finger}${mark === 'low' ? ' baixo' : mark === 'high' ? ' alto' : ''}`,
+    openString: (string) => `Corda ${string} solta`,
+    outsideFirstPosition: 'Fora da primeira posição',
+  },
+
   needle: {
     prompt: 'Toque a nota destacada',
     playing: (note) => `Você está tocando ${note}`,
@@ -157,6 +163,9 @@ export const ptBR: Messages = {
     greenCents: 'Verde (cents)',
     yellowCents: 'Amarelo (cents)',
     skipTuning: 'Pular a tela de afinação',
+    noteNameHint: 'Nome da nota acima das notas',
+    fingeringHint: 'Desenho do violino com corda e dedo',
+    hintModes: { auto: 'Automático', on: 'Sempre', off: 'Desligado' },
     save: 'Salvar',
     saved: 'Salvo.',
     deletePlayer: 'Excluir jogador',
@@ -181,6 +190,10 @@ export const ptBR: Messages = {
     centsQuestion: 'O que é um cent?',
     cents: 'Um cent é um centésimo de semitom: 50 cents é meio caminho até a nota vizinha. Quanto menor o número, mais exigente.',
     skipTuning: 'Esconde a tela de afinação que aparece antes de cada exercício.',
+    noteNameHint:
+      'Mostra o nome de cada nota (Si, Fá♯) acima dela. No automático, some nas notas tocadas certas cinco vezes seguidas e volta depois de um erro ou de uma espera longa.',
+    fingeringHint:
+      'Mostra um violino ao lado da partitura com a corda a tocar e o número do dedo. No automático, some do mesmo jeito que o nome da nota.',
     a4: 'A nota que o app usa como referência para afinar, normalmente 440 Hz. Só mude se o professor ou o piano usar outra.',
     backup:
       'Exportar guarda todos os jogadores e o progresso num arquivo. Importar troca os dados deste navegador pelos de um arquivo desses, por exemplo num aparelho novo.',

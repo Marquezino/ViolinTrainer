@@ -51,7 +51,7 @@ export function startSession(exercise: Exercise, config: SessionConfig, nowMs: n
       color: null,
       redAttempts: 0,
       centsAtAcceptance: null,
-      hintVisible: t.fingering !== null && config.initialHint(t),
+      hintVisible: config.initialHint(t),
     })),
     activeSinceMs: nowMs,
     finished: false,
@@ -77,7 +77,7 @@ export function onNote(state: WaitSessionState, note: { hz: number; timeMs: numb
   }
 
   const events: SessionEvent[] = [{ type: 'rejected', index, judgement }]
-  const showHint = target.fingering !== null && !current.hintVisible
+  const showHint = !current.hintVisible
   targets[index] = { ...current, redAttempts: current.redAttempts + 1, hintVisible: current.hintVisible || showHint }
   if (showHint) events.push({ type: 'hintShown', index })
   return { state: { ...state, targets }, events }
@@ -88,8 +88,7 @@ export function onTick(state: WaitSessionState, nowMs: number): Step {
   if (state.finished) return { state, events: [] }
   const index = state.cursor
   const current = state.targets[index]
-  const hasHint = state.exercise.targets[index].fingering !== null
-  if (current.hintVisible || !hasHint || nowMs - state.activeSinceMs < state.config.hintDelayMs) {
+  if (current.hintVisible || nowMs - state.activeSinceMs < state.config.hintDelayMs) {
     return { state, events: [] }
   }
   const targets = [...state.targets]

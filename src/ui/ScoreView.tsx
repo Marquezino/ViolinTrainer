@@ -2,8 +2,9 @@ import { useEffect, useRef } from 'react'
 import abcjs from 'abcjs'
 import type { TuneObject } from 'abcjs'
 import { useI18n } from '../i18n/I18nProvider'
-import { fingeringLabel } from '../music/fingering'
+import { pitchClassName, spelledName } from '../music/pitch'
 import type { WaitSessionState } from '../practice/wait-session'
+import { hintShown, type HintMode } from '../progress/hints'
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
 
@@ -50,7 +51,7 @@ function drawNextMarker(note: SVGGraphicsElement): void {
   note.parentNode?.appendChild(marker)
 }
 
-export function ScoreView({ session }: { session: WaitSessionState }) {
+export function ScoreView({ session, noteNameHint }: { session: WaitSessionState; noteNameHint: HintMode }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const elementsRef = useRef(new Map<number, SVGElement[]>())
   const { exercise } = session
@@ -80,7 +81,7 @@ export function ScoreView({ session }: { session: WaitSessionState }) {
         el.classList.toggle('vt-missed', missed)
       }
       if (current) drawNextMarker(elements[0] as SVGGraphicsElement)
-      if (state.hintVisible && target.fingering && !session.finished) {
+      if (hintShown(noteNameHint, state.hintVisible) && !session.finished) {
         const group = elements[0] as SVGGraphicsElement
         const box = group.getBBox()
         const text = document.createElementNS(SVG_NS, 'text')
@@ -88,11 +89,13 @@ export function ScoreView({ session }: { session: WaitSessionState }) {
         text.setAttribute('x', String(box.x + box.width / 2))
         text.setAttribute('y', String(box.y - 8))
         text.setAttribute('text-anchor', 'middle')
-        text.textContent = fingeringLabel(target.fingering, t.noteNames)
+        text.textContent = target.spelling
+          ? spelledName(target.spelling, t.noteNames)
+          : pitchClassName(target.midi, exercise.preferFlats, t.noteNames)
         group.parentNode?.appendChild(text)
       }
     })
-  }, [session, exercise, t.noteNames])
+  }, [session, exercise, t.noteNames, noteNameHint])
 
   return <div className="score" ref={containerRef} />
 }

@@ -8,6 +8,8 @@ import {
   midiToHz,
   SOLFEGE_NOTE_NAMES,
   noteName,
+  pitchClassName,
+  spelledName,
   validateTolerances,
 } from './pitch'
 
@@ -104,5 +106,23 @@ describe('noteName', () => {
     expect(noteName(59, false, SOLFEGE_NOTE_NAMES)).toBe('Si3')
     expect(noteName(60, false, SOLFEGE_NOTE_NAMES)).toBe('Dó4')
     expect(noteName(61, true, SOLFEGE_NOTE_NAMES)).toBe('Ré♭4')
+  })
+})
+
+describe('spelledName', () => {
+  test('names a written note from its letter and accidental', () => {
+    expect(spelledName({ letter: 0, alter: 1 }, SOLFEGE_NOTE_NAMES)).toBe('Dó♯')
+    expect(spelledName({ letter: 6, alter: -1 })).toBe('B♭')
+    expect(spelledName({ letter: 5, alter: 0 }, SOLFEGE_NOTE_NAMES)).toBe('Lá')
+    expect(spelledName({ letter: 3, alter: 2 })).toBe('F𝄪')
+  })
+})
+
+describe('pitchClassName', () => {
+  test('names the note without an octave number, so it cannot be read as a fingering', () => {
+    expect(pitchClassName(71, false, SOLFEGE_NOTE_NAMES)).toBe('Si')
+    expect(pitchClassName(70, true, SOLFEGE_NOTE_NAMES)).toBe('Si♭')
+    expect(pitchClassName(66, false)).toBe('F♯')
+    expect(pitchClassName(83, false)).toBe('B')
   })
 })

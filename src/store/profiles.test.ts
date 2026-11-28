@@ -83,3 +83,9 @@ test('getSettings creates defaults once', async () => {
   await updateSettings(db, { a4Hz: 442 })
   expect((await getSettings(db)).a4Hz).toBe(442)
 })
+
+test('updateProfile stores the hint settings', async () => {
+  const p = await createProfile(db, input, NOW)
+  await updateProfile(db, p.id, { noteNameHint: 'off', fingeringHint: 'on' }, NOW + 10)
+  expect(await db.profiles.get(p.id)).toMatchObject({ noteNameHint: 'off', fingeringHint: 'on' })
+})

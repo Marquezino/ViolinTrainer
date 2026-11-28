@@ -22,6 +22,23 @@ describe('parseExercise', () => {
     expect(ex.targets.map((t) => t.midi)).toEqual([66, 66, 67, 66, 65])
   })
 
+  test('keeps the written spelling, so names follow the staff, not only the key signature', () => {
+    // Harmonic minor: the raised 7th is written C♯ in a key with a flat.
+    const dm = ok(parseExercise('X:1\nL:1/4\nK:Dm\nB ^c d |]'))
+    expect(dm.preferFlats).toBe(true)
+    expect(dm.targets.map((t) => t.spelling)).toEqual([
+      { letter: 6, alter: -1 }, // B♭ from the key
+      { letter: 0, alter: 1 }, // C♯ written
+      { letter: 1, alter: 0 },
+    ])
+    const c = ok(parseExercise('X:1\nL:1/4\nK:C\n_B ^F F |]'))
+    expect(c.targets.map((t) => t.spelling)).toEqual([
+      { letter: 6, alter: -1 },
+      { letter: 3, alter: 1 },
+      { letter: 3, alter: 1 }, // the accidental carries through the bar
+    ])
+  })
+
   test('assigns default fingerings', () => {
     const ex = ok(parseExercise(header + 'A B c d |]'))
     expect(ex.targets.map((t) => t.fingering)).toEqual([

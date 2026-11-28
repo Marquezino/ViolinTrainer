@@ -40,6 +40,7 @@ export function TryAbcScreen({ config, onBack }: { config: SessionConfig; onBack
         exercise={playing}
         title={playing.title ?? t.untitled}
         config={config}
+        hints={{ noteName: 'auto', fingering: 'auto' }}
         onExit={() => setPlaying(null)}
       />
     )

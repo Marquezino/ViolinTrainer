@@ -191,6 +191,100 @@ select {
   fill: #1565c0;
 }
 
+.score-row {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.score-row .score {
+  flex: 1;
+  min-width: 0;
+}
+
+.fingerboard {
+  margin: 0;
+  flex: none;
+  width: 132px;
+  text-align: center;
+}
+
+.fingerboard svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.fingerboard figcaption {
+  min-height: 2.6em;
+  margin-top: 4px;
+  font-weight: 600;
+  color: var(--current);
+}
+
+.fb-board {
+  fill: var(--surface);
+  stroke: var(--border);
+}
+
+.fb-tape {
+  stroke: var(--border);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+.fb-nut {
+  fill: var(--muted);
+}
+
+.fb-string line {
+  stroke: var(--muted);
+}
+
+.fb-string text {
+  font: 600 13px system-ui, sans-serif;
+  fill: var(--muted);
+}
+
+.fb-active line {
+  stroke: var(--current);
+}
+
+.fb-active text {
+  fill: var(--current);
+  font-weight: 800;
+}
+
+.fb-dot circle {
+  fill: var(--current);
+}
+
+.fb-dot text {
+  font: bold 14px system-ui, sans-serif;
+  fill: var(--surface);
+}
+
+.fb-open circle {
+  fill: var(--surface);
+  stroke: var(--current);
+  stroke-width: 2.5;
+}
+
+.fb-open text {
+  fill: var(--current);
+}
+
+@media (max-width: 640px) {
+  .score-row {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .score-row .score {
+    align-self: stretch;
+  }
+}
+
 .needle {
   margin: 16px 0;
 }
