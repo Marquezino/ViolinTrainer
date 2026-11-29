@@ -938,3 +938,24 @@ div.with-help {
   margin-top: 0;
   color: var(--red);
 }
+
+/* About */
+
+.about .panel p {
+  margin: 0 0 10px;
+}
+
+.about .panel h2 {
+  margin: 0 0 10px;
+  font-size: 1.15rem;
+}
+
+.about-version {
+  font-weight: 600;
+}
+
+.about-install {
+  margin: 0 0 10px;
+  padding-left: 20px;
+  line-height: 1.5;
+}

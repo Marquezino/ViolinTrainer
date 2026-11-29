@@ -78,6 +78,31 @@ export const en: Messages = {
     dontShowAgain: "Don't show before practice",
   },
 
+  about: {
+    open: 'ℹ About',
+    heading: 'About Violin Trainer',
+    back: '← Back',
+    version: 'Version',
+    madeBy: 'Made by Franklin Marquezino',
+    license: { before: 'Free software under the ', link: 'MIT License', after: '.' },
+    contribute: {
+      before: 'Want to help? Code, ideas and bug reports are welcome on the ',
+      link: 'GitHub project',
+      after: '.',
+    },
+    privacy: 'Everything runs in your browser: no sound from the microphone ever leaves your device.',
+    installHeading: 'Install it as an app',
+    installIntro: 'You can open Violin Trainer from the home screen like any other app.',
+    install: [
+      { where: 'Android phone or tablet (Chrome)', how: 'tap the ⋮ menu, then "Install app" or "Add to Home screen".' },
+      { where: 'iPhone or iPad (Safari)', how: 'tap the Share button, then "Add to Home Screen".' },
+      { where: 'Mac (Safari)', how: 'choose File, then "Add to Dock".' },
+      { where: 'Computer (Chrome)', how: 'click the install icon at the right of the address bar.' },
+    ],
+    appleData:
+      'On Apple devices the installed app keeps its players apart from Safari. To bring them along, use "Export backup" in Settings, then "Import backup" inside the app.',
+  },
+
   leaderboard: {
     heading: 'This week',
     open: '🏆 This week',

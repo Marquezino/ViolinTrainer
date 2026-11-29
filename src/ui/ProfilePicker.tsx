@@ -11,8 +11,8 @@ import { useDb } from './DbProvider'
 import { LanguageMenu } from './LanguageMenu'
 import { StreakBadges } from './StreakBadges'
 
-export function ProfilePicker(props: { onChoose: (profile: Profile) => void; onSettings: () => void; onLeaderboard: () => void }) {
-  const { onChoose, onSettings, onLeaderboard } = props
+export function ProfilePicker(props: { onChoose: (profile: Profile) => void; onSettings: () => void; onLeaderboard: () => void; onAbout: () => void }) {
+  const { onChoose, onSettings, onLeaderboard, onAbout } = props
   const { t } = useI18n()
   const db = useDb()
   const cards = useLiveQuery(async () => {
@@ -32,6 +32,9 @@ export function ProfilePicker(props: { onChoose: (profile: Profile) => void; onS
         </button>
         <button type="button" onClick={onSettings}>
           {t.profiles.settings}
+        </button>
+        <button type="button" onClick={onAbout}>
+          {t.about.open}
         </button>
         <LanguageMenu />
       </header>
