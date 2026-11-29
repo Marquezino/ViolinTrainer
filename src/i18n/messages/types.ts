@@ -111,6 +111,25 @@ export interface Messages {
     avatars: Record<Avatar, string>
   }
 
+  about: {
+    /** Button on the start screen. */
+    open: string
+    heading: string
+    back: string
+    /** Label before the build date, e.g. "Version 2026.11.28". */
+    version: string
+    madeBy: string
+    /** A sentence with a link in the middle: before, link text, after. */
+    license: { before: string; link: string; after: string }
+    contribute: { before: string; link: string; after: string }
+    privacy: string
+    installHeading: string
+    installIntro: string
+    install: { where: string; how: string }[]
+    /** Apple's installed app keeps its own data apart from Safari. */
+    appleData: string
+  }
+
   leaderboard: {
     heading: string
     /** Button on the picker and the path. */

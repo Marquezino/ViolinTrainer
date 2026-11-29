@@ -79,6 +79,31 @@ export const ptBR: Messages = {
     dontShowAgain: 'Não mostrar antes de praticar',
   },
 
+  about: {
+    open: 'ℹ Sobre',
+    heading: 'Sobre o Violin Trainer',
+    back: '← Voltar',
+    version: 'Versão',
+    madeBy: 'Feito por Franklin Marquezino',
+    license: { before: 'Software livre sob a ', link: 'Licença MIT', after: '.' },
+    contribute: {
+      before: 'Quer ajudar? Código, ideias e relatos de problemas são bem-vindos no ',
+      link: 'projeto no GitHub',
+      after: '.',
+    },
+    privacy: 'Tudo roda no seu navegador: nenhum som do microfone sai do seu aparelho.',
+    installHeading: 'Instale como aplicativo',
+    installIntro: 'Você pode abrir o Violin Trainer pela tela inicial, como qualquer outro aplicativo.',
+    install: [
+      { where: 'Celular ou tablet Android (Chrome)', how: 'toque no menu ⋮ e depois em "Instalar app" ou "Adicionar à tela inicial".' },
+      { where: 'iPhone ou iPad (Safari)', how: 'toque no botão Compartilhar e depois em "Adicionar à Tela de Início".' },
+      { where: 'Mac (Safari)', how: 'escolha Arquivo e depois "Adicionar ao Dock".' },
+      { where: 'Computador (Chrome)', how: 'clique no ícone de instalar à direita da barra de endereço.' },
+    ],
+    appleData:
+      'Nos aparelhos da Apple, o app instalado guarda os jogadores separados do Safari. Para levá-los, use "Exportar backup" nas Configurações e depois "Importar backup" dentro do app.',
+  },
+
   leaderboard: {
     heading: 'Esta semana',
     open: '🏆 Esta semana',

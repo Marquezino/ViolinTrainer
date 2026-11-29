@@ -7,6 +7,7 @@ import { hintCounts, hintModes, initialHintFor } from './progress/hints'
 import { parseExercise } from './score/abc'
 import type { HintState } from './store/records'
 import { useDb, useStorageAvailable } from './ui/DbProvider'
+import { AboutScreen } from './ui/AboutScreen'
 import { LeaderboardScreen } from './ui/LeaderboardScreen'
 import { exerciseTitle, PathScreen } from './ui/PathScreen'
 import { PracticeScreen } from './ui/PracticeScreen'
@@ -23,6 +24,7 @@ type Screen =
   | { name: 'leaderboard'; from: Screen }
   | { name: 'settings' }
   | { name: 'tryAbc' }
+  | { name: 'about' }
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>({ name: 'picker' })
@@ -77,6 +79,8 @@ function CurrentScreen({ screen, go }: { screen: Screen; go: (s: Screen) => void
       return <TryAbcRoute onBack={() => go({ name: 'settings' })} />
     case 'leaderboard':
       return <LeaderboardScreen onBack={() => go(screen.from)} />
+    case 'about':
+      return <AboutScreen onBack={() => go({ name: 'picker' })} />
     case 'picker':
       return (
         <ProfilePicker
@@ -86,6 +90,7 @@ function CurrentScreen({ screen, go }: { screen: Screen; go: (s: Screen) => void
             go({ name: 'path', profileId: profile.id })
           }}
           onSettings={() => go({ name: 'settings' })}
+          onAbout={() => go({ name: 'about' })}
           onLeaderboard={() => go({ name: 'leaderboard', from: screen })}
         />
       )
