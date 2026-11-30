@@ -69,13 +69,17 @@ export const en: Messages = {
 
   tuning: {
     heading: 'Tune your violin',
-    intro: 'Play each open string. Turn the peg or the fine tuner until the needle is green. The string you are playing lights up.',
+    intro: 'Play each open string. Turn the peg or the fine tuner until the needle is green. The string you are playing lights up, and gets a check mark once it stays in tune.',
     stringsLabel: 'Open strings',
     listen: 'Start listening',
     prompt: 'Play an open string',
     skip: 'Skip',
     ready: 'Ready',
     dontShowAgain: "Don't show before practice",
+    tuned: 'In tune',
+    allTuned: 'All strings in tune!',
+    continue: 'Continue to the exercise',
+    done: 'Done',
   },
 
   about: {
@@ -141,6 +145,7 @@ export const en: Messages = {
     weekLabel: (days, f) => `Goal reached on ${count(days, 'day', 'days', f)} this week`,
     locked: 'Locked',
     next: 'Next',
+    tune: '🎻 Tune',
     empty: 'There are no exercises yet. Ask a grown-up to add some in the settings.',
     brokenExercise: 'This exercise cannot be played: its music has a writing error.',
   },
@@ -211,7 +216,7 @@ export const en: Messages = {
       'A little further off, the note turns yellow: it is accepted but worth fewer points. Beyond this, it must be played again.',
     centsQuestion: 'What is a cent?',
     cents: 'A cent is a hundredth of a semitone, so 50 cents is halfway to the next note. Smaller values are stricter.',
-    skipTuning: 'Hides the tuning screen shown before each exercise.',
+    skipTuning: 'Hides the tuning screen shown before each exercise. Without this, it is still skipped for 6 hours after all four strings were tuned. The tuner can always be opened from the path.',
     noteNameHint:
       'Shows the name of each note (B, F♯) above it. Automatic hides it for notes played right five times in a row, and shows it again after a mistake or a long wait.',
     fingeringHint:
@@ -257,6 +262,11 @@ export const en: Messages = {
     failed: 'The data could not be deleted, and nothing was changed. Try again.',
     blocked:
       'The app is still open in another tab, so the data cannot be deleted yet. Close the app in the other tabs and try again; once they are closed, the deletion goes ahead.',
+  },
+
+  update: {
+    available: 'A new version of the app is available.',
+    reload: 'Reload',
   },
 
   storage: {

@@ -237,10 +237,7 @@ test('tuning screen appears before practice and can be skipped for next time', a
   await expect(page.getByRole('heading', { level: 1, name: 'Tune your violin' })).toBeVisible()
   const strings = page.getByRole('list', { name: 'Open strings' }).getByRole('listitem')
   await expect(strings).toHaveText(['G3', 'D4', 'A4', 'E5'])
-  await page.getByRole('button', { name: 'Start listening' }).click()
-  // The fake microphone plays the open strings: one of them lights up as the one being tuned.
-  await expect(page.locator('.tuning-string[aria-current="true"]')).toHaveCount(1, { timeout: 15_000 })
-  await page.getByRole('button', { name: 'Ready' }).click()
+  await page.getByRole('button', { name: 'Skip' }).click()
   await expect(page.getByRole('button', { name: 'Start' })).toBeVisible()
 
   // Tuning is offered again next time, until the player asks not to see it.
@@ -258,6 +255,37 @@ test('tuning screen appears before practice and can be skipped for next time', a
   await expect(page.getByRole('heading', { name: 'Tune your violin' })).toHaveCount(0)
   // Tuning is a helper only: nothing was saved as a run.
   expect(await storedAttempts(page)).toEqual([])
+  expect(errors).toEqual([])
+})
+
+test('tuned strings keep their check mark, and a complete tuning skips the screen for a while', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await addProfile(page, 'Player A', { skipTuning: false })
+
+  await page.getByRole('button', { name: 'Open strings' }).click()
+  await page.getByRole('button', { name: 'Start listening' }).click()
+  // The fake microphone plays G, D, A and E in tune: each one is marked and stays marked.
+  await expect(page.getByRole('status').filter({ hasText: 'All strings in tune!' })).toBeVisible({ timeout: 30_000 })
+  const strings = page.getByRole('list', { name: 'Open strings' }).getByRole('listitem')
+  for (const string of await strings.all()) {
+    await expect(string.getByRole('img', { name: 'In tune' })).toBeVisible()
+  }
+  await page.getByRole('button', { name: 'Continue to the exercise' }).click()
+  await expect(page.getByRole('button', { name: 'Start' })).toBeVisible()
+
+  // Within 6 hours of a complete tuning, the next exercise starts without the tuning screen.
+  await page.getByRole('button', { name: '← Path' }).click()
+  await page.getByRole('button', { name: 'Open strings' }).click()
+  await expect(page.getByRole('button', { name: 'Start' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Tune your violin' })).toHaveCount(0)
+
+  // The tuner can still be opened from the path, and returns there.
+  await page.getByRole('button', { name: '← Path' }).click()
+  await page.getByRole('button', { name: '🎻 Tune' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Tune your violin' })).toBeVisible()
+  await page.getByRole('button', { name: 'Done' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Player A' })).toBeVisible()
   expect(errors).toEqual([])
 })
 

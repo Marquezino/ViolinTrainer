@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useI18n } from './i18n/I18nProvider'
 import { DEFAULT_A4_HZ, DEFAULT_TOLERANCES } from './music/pitch'
+import { tuningDue } from './practice/tuning'
 import { DEFAULT_HINT_DELAY_MS, type SessionConfig } from './practice/wait-session'
 import { hintCounts, hintModes, initialHintFor } from './progress/hints'
 import { parseExercise } from './score/abc'
@@ -15,11 +16,13 @@ import { ProfilePicker } from './ui/ProfilePicker'
 import { SettingsScreen } from './ui/SettingsScreen'
 import { TryAbcScreen } from './ui/TryAbcScreen'
 import { TuningScreen } from './ui/TuningScreen'
+import { useUpdateAvailable } from './ui/useUpdateAvailable'
 
 type Screen =
   | { name: 'picker' }
   | { name: 'path'; profileId: string }
-  | { name: 'tuning'; profileId: string; exerciseId: string }
+  /** Without `exerciseId` the tuner was opened from the path and returns there. */
+  | { name: 'tuning'; profileId: string; exerciseId?: string }
   | { name: 'practice'; profileId: string; exerciseId: string }
   | { name: 'leaderboard'; from: Screen }
   | { name: 'settings' }
@@ -30,6 +33,9 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>({ name: 'picker' })
   const { t } = useI18n()
   const storageAvailable = useStorageAvailable()
+  const updateAvailable = useUpdateAvailable()
+  // Never offered while the microphone is in use: a reload there would cut a run short.
+  const listening = screen.name === 'practice' || screen.name === 'tuning' || screen.name === 'tryAbc'
 
   return (
     <>
@@ -37,6 +43,14 @@ export default function App() {
         <p className="storage-banner" role="alert">
           {t.storage.notSaved}
         </p>
+      )}
+      {updateAvailable && !listening && (
+        <div className="update-banner" role="status">
+          <span>{t.update.available}</span>
+          <button type="button" onClick={() => window.location.reload()}>
+            {t.update.reload}
+          </button>
+        </div>
       )}
       <CurrentScreen screen={screen} go={setScreen} />
     </>
@@ -52,19 +66,25 @@ function CurrentScreen({ screen, go }: { screen: Screen; go: (s: Screen) => void
           profileId={screen.profileId}
           onBack={() => go({ name: 'picker' })}
           onLeaderboard={() => go({ name: 'leaderboard', from: screen })}
-          onPlay={(exerciseId, skipTuning) =>
-            go({ name: skipTuning ? 'practice' : 'tuning', profileId: screen.profileId, exerciseId })
+          onPlay={(exerciseId, showTuning) =>
+            go({ name: showTuning ? 'tuning' : 'practice', profileId: screen.profileId, exerciseId })
+          }
+          onTune={() => go({ name: 'tuning', profileId: screen.profileId })}
+        />
+      )
+    case 'tuning': {
+      const { profileId, exerciseId } = screen
+      return (
+        <TuningRoute
+          profileId={profileId}
+          beforeExercise={exerciseId !== undefined}
+          onBack={() => go({ name: 'path', profileId })}
+          onDone={() =>
+            go(exerciseId === undefined ? { name: 'path', profileId } : { name: 'practice', profileId, exerciseId })
           }
         />
       )
-    case 'tuning':
-      return (
-        <TuningRoute
-          profileId={screen.profileId}
-          onBack={() => go({ name: 'path', profileId: screen.profileId })}
-          onDone={() => go({ name: 'practice', profileId: screen.profileId, exerciseId: screen.exerciseId })}
-        />
-      )
+    }
     case 'practice':
       return (
         <PracticeRoute
@@ -97,22 +117,32 @@ function CurrentScreen({ screen, go }: { screen: Screen; go: (s: Screen) => void
   }
 }
 
-/** The path, with the profile's "skip tuning" choice attached to every play. */
+/**
+ * The path. Each play asks whether the tuning screen comes first: not when the player skips it,
+ * nor within 6 hours of tuning all four strings (checked at the moment of the tap).
+ */
 function PathRoute(props: {
   profileId: string
   onBack: () => void
   onLeaderboard: () => void
-  onPlay: (exerciseId: string, skipTuning: boolean) => void
+  onTune: () => void
+  onPlay: (exerciseId: string, showTuning: boolean) => void
 }) {
   const { profileId, onPlay, ...rest } = props
   const db = useDb()
-  const skipTuning = useLiveQuery(async () => (await db.profiles.get(profileId))?.skipTuning ?? false, [db, profileId])
-  return <PathScreen profileId={profileId} {...rest} onPlay={(exerciseId) => onPlay(exerciseId, skipTuning ?? false)} />
+  const profile = useLiveQuery(() => db.profiles.get(profileId), [db, profileId])
+  return (
+    <PathScreen
+      profileId={profileId}
+      {...rest}
+      onPlay={(exerciseId) => onPlay(exerciseId, profile ? tuningDue(profile, Date.now()) : true)}
+    />
+  )
 }
 
 /** The tuning helper with the profile's choice and the A4 setting. */
-function TuningRoute(props: { profileId: string; onBack: () => void; onDone: () => void }) {
-  const { profileId, onBack, onDone } = props
+function TuningRoute(props: { profileId: string; beforeExercise: boolean; onBack: () => void; onDone: () => void }) {
+  const { profileId, beforeExercise, onBack, onDone } = props
   const db = useDb()
   const data = useLiveQuery(async () => {
     const [profile, settings] = await Promise.all([db.profiles.get(profileId), db.settings.get('app')])
@@ -124,6 +154,7 @@ function TuningRoute(props: { profileId: string; onBack: () => void; onDone: () 
       profileId={profileId}
       a4Hz={data.a4Hz}
       skipTuning={data.profile.skipTuning}
+      beforeExercise={beforeExercise}
       onBack={onBack}
       onDone={onDone}
     />

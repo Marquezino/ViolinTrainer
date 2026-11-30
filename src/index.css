@@ -428,6 +428,17 @@ input[type='number'] {
   text-align: center;
 }
 
+.update-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
 /* Profile picker */
 
 .picker-empty {
@@ -599,6 +610,24 @@ input[type='number'] {
 .tuning-string-green {
   border-color: var(--green);
   background: var(--band-green);
+}
+
+.tuning-string-done {
+  border-color: var(--green);
+  color: var(--text);
+  gap: 8px;
+}
+
+.tuning-check {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.tuning-all-done {
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 600;
+  border-color: var(--green);
 }
 
 .tuning .needle-scale {

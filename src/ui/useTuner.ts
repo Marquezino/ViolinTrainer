@@ -4,7 +4,7 @@ import { FRAME_SIZE, HOP_SIZE } from '../analysis/frame-collector'
 import { isPitched } from '../analysis/level'
 import { PitchSmoother } from '../analysis/pitch-smoother'
 import { MicrophoneError, startMicrophone, type FrameHandler, type Microphone } from '../audio/microphone'
-import { nearestOpenString } from '../practice/tuning'
+import { nearestOpenString, NO_TUNED_STRINGS, updateTunedStrings, type TunedStrings } from '../practice/tuning'
 import type { PracticeStatus } from './practice-runner'
 
 export type TunerReading = { midi: number; cents: number }
@@ -92,16 +92,21 @@ export class TunerRunner {
   }
 }
 
-/** The nearest open string and its cents deviation, once per screen refresh. Call start() from a click. */
+/**
+ * The nearest open string and its cents deviation, once per screen refresh, and the strings held in
+ * tune so far on this visit. Call start() from a click.
+ */
 export function useTuner(a4Hz: number): {
   status: PracticeStatus
   error: MicrophoneError | null
   reading: TunerReading | null
+  tuned: TunedStrings
   start(): void
 } {
   const [status, setStatus] = useState<PracticeStatus>('idle')
   const [error, setError] = useState<MicrophoneError | null>(null)
   const [reading, setReading] = useState<TunerReading | null>(null)
+  const [tuned, setTuned] = useState<TunedStrings>(NO_TUNED_STRINGS)
   const runnerRef = useRef<TunerRunner | null>(null)
 
   runnerRef.current ??= new TunerRunner(
@@ -117,7 +122,13 @@ export function useTuner(a4Hz: number): {
         setError(e)
       },
       // Skips the re-render when nothing changed, which is most frames while nobody plays.
-      onReading: (r) => setReading((old) => (old?.midi === r?.midi && old?.cents === r?.cents ? old : r)),
+      onReading: (r) => {
+        setReading((old) => (old?.midi === r?.midi && old?.cents === r?.cents ? old : r))
+        // Every frame, even an unchanged reading, so a steady note still completes its hold.
+        // updateTunedStrings returns the same object when nothing changed, which skips the re-render.
+        const now = performance.now()
+        setTuned((old) => updateTunedStrings(old, r, now))
+      },
     },
   )
 
@@ -128,5 +139,5 @@ export function useTuner(a4Hz: number): {
     return () => void runner?.stop()
   }, [])
 
-  return { status, error, reading, start }
+  return { status, error, reading, tuned, start }
 }

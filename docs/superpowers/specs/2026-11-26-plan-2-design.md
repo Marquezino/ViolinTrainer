@@ -214,7 +214,13 @@ Each card shows both streaks: the easy one and the practice one. Icons are place
 
 ### 7.4 Tuning screen
 
-Offered before practice and skippable, with a "skip next time" option per profile. It shows the four open strings. The needle shows the cents deviation from the string being tuned, picked automatically as the nearest open string, with green inside ±5 cents. It is a helper only; nothing is judged or saved. It uses the same microphone pipeline and A4 setting.
+Offered before practice and skippable, with a "skip next time" option per profile. It shows the four open strings. The needle shows the cents deviation from the string being tuned, picked automatically as the nearest open string, with green inside ±5 cents. It is a helper only; nothing is judged. It uses the same microphone pipeline and A4 setting.
+
+A string held inside the green band for 300 ms gets a check mark that stays while the other strings are tuned. When all four are marked, the screen says so and offers to continue to the exercise, and the profile stores the time (`tunedAt`). For the next 6 hours that player's exercises start without the tuning screen. It is per player, because players don't necessarily share a violin. A "Tune" button on the path opens the tuner at any time.
+
+### 7.4.1 New version notice
+
+The build writes `version.json` (the same data as the About screen's build info) next to `index.html`. The app fetches it with no cache at start, whenever it becomes visible again, and every 2 hours while it stays open. If the commit differs, it shows a "New version available — Reload" banner. It never reloads by itself, and the banner is hidden while the microphone is in use (tuning, practice, Try ABC).
 
 ### 7.5 Summary
 

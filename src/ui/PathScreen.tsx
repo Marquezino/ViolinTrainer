@@ -31,8 +31,14 @@ function unitTitle(t: Messages, unit: Unit): string {
   return key ? t.unitTitles[key] : unit.title || t.untitled
 }
 
-export function PathScreen(props: { profileId: string; onBack: () => void; onLeaderboard: () => void; onPlay: (exerciseId: string) => void }) {
-  const { profileId, onBack, onLeaderboard, onPlay } = props
+export function PathScreen(props: {
+  profileId: string
+  onBack: () => void
+  onLeaderboard: () => void
+  onTune: () => void
+  onPlay: (exerciseId: string) => void
+}) {
+  const { profileId, onBack, onLeaderboard, onTune, onPlay } = props
   const { t, format } = useI18n()
   const f = format(false)
   const db = useDb()
@@ -77,6 +83,9 @@ export function PathScreen(props: { profileId: string; onBack: () => void; onLea
           {t.path.back}
         </button>
         <h1>{profile.name}</h1>
+        <button type="button" onClick={onTune}>
+          {t.path.tune}
+        </button>
         <button type="button" onClick={onLeaderboard}>
           {t.leaderboard.open}
         </button>
