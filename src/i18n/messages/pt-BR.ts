@@ -70,13 +70,17 @@ export const ptBR: Messages = {
 
   tuning: {
     heading: 'Afine o violino',
-    intro: 'Toque cada corda solta. Gire a cravelha ou o microafinador até a agulha ficar verde. A corda que você está tocando fica destacada.',
+    intro: 'Toque cada corda solta. Gire a cravelha ou o microafinador até a agulha ficar verde. A corda que você está tocando fica destacada e ganha um sinal de certo quando fica afinada.',
     stringsLabel: 'Cordas soltas',
     listen: 'Começar a ouvir',
     prompt: 'Toque uma corda solta',
     skip: 'Pular',
     ready: 'Pronto',
     dontShowAgain: 'Não mostrar antes de praticar',
+    tuned: 'Afinada',
+    allTuned: 'Todas as cordas afinadas!',
+    continue: 'Continuar para o exercício',
+    done: 'Concluir',
   },
 
   about: {
@@ -142,6 +146,7 @@ export const ptBR: Messages = {
     weekLabel: (days, f) => `Meta alcançada em ${count(days, 'dia', 'dias', f)} nesta semana`,
     locked: 'Bloqueado',
     next: 'Próximo',
+    tune: '🎻 Afinar',
     empty: 'Ainda não há exercícios. Peça a um adulto para adicionar alguns nas configurações.',
     brokenExercise: 'Este exercício não pode ser tocado: a música tem um erro de escrita.',
   },
@@ -214,7 +219,7 @@ export const ptBR: Messages = {
       'Um pouco mais longe, a nota fica amarela: vale, mas rende menos pontos. Passou disso, é preciso tocar de novo.',
     centsQuestion: 'O que é um cent?',
     cents: 'Um cent é um centésimo de semitom: 50 cents é meio caminho até a nota vizinha. Quanto menor o número, mais exigente.',
-    skipTuning: 'Esconde a tela de afinação que aparece antes de cada exercício.',
+    skipTuning: 'Esconde a tela de afinação que aparece antes de cada exercício. Sem isso, ela já é pulada por 6 horas depois que as quatro cordas foram afinadas. O afinador sempre pode ser aberto na trilha.',
     noteNameHint:
       'Mostra o nome de cada nota (Si, Fá♯) acima dela. No automático, some nas notas tocadas certas cinco vezes seguidas e volta depois de um erro ou de uma espera longa.',
     fingeringHint:
@@ -260,6 +265,11 @@ export const ptBR: Messages = {
     failed: 'Não foi possível apagar os dados; nada foi alterado. Tente de novo.',
     blocked:
       'O app ainda está aberto em outra aba, então os dados ainda não podem ser apagados. Feche o app nas outras abas e tente de novo; assim que elas fecharem, a exclusão continua.',
+  },
+
+  update: {
+    available: 'Há uma nova versão do app.',
+    reload: 'Recarregar',
   },
 
   storage: {

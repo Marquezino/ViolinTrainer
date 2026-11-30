@@ -102,6 +102,14 @@ export interface Messages {
     ready: string
     /** Per-profile checkbox: skip the tuning screen from now on. */
     dontShowAgain: string
+    /** Screen-reader name of the check mark on a string that was held in tune. */
+    tuned: string
+    /** Shown once all four strings were held in tune. */
+    allTuned: string
+    /** Goes to practice after all four strings were tuned. */
+    continue: string
+    /** Leaves the tuner opened from the path (no exercise waiting). */
+    done: string
   }
 
   profiles: {
@@ -153,6 +161,8 @@ export interface Messages {
     weekLabel: (days: number, f: Formatters) => string
     locked: string
     next: string
+    /** Opens the tuning screen from the path, without starting an exercise. */
+    tune: string
     empty: string
     /** Shown when a stored exercise no longer parses. */
     brokenExercise: string
@@ -266,6 +276,13 @@ export interface Messages {
     failed: string
     /** The delete waits for the app to close in other tabs; it goes ahead once they are closed. */
     blocked: string
+  }
+
+  update: {
+    /** Banner shown when a newer version was deployed. */
+    available: string
+    /** Reloads the page to get it. */
+    reload: string
   }
 
   storage: {

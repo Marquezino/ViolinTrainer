@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../i18n/I18nProvider'
-import { OPEN_STRING_MIDI, TUNING_GREEN_CENTS } from '../practice/tuning'
+import { allStringsTuned, OPEN_STRING_MIDI, TUNING_GREEN_CENTS } from '../practice/tuning'
 import { updateProfile } from '../store/profiles'
 import { useDb } from './DbProvider'
 import { useTuner, type TunerReading } from './useTuner'
@@ -8,23 +8,35 @@ import { useTuner, type TunerReading } from './useTuner'
 const RANGE_CENTS = 50
 
 /**
- * The tuning helper before practice (§7.4): the four open strings, the nearest one highlighted,
- * and a needle that is green within ±5 cents. Nothing is judged or saved; only the
- * "don't show" choice is stored on the profile.
+ * The tuning helper (§7.4): the four open strings, the nearest one highlighted, and a needle that
+ * is green within ±5 cents. A string held in tune gets a check mark that stays while the others are
+ * tuned. Nothing is judged; the profile stores only the "don't show" choice and when all four strings
+ * were last tuned, which skips this screen for a while. Shown before an exercise, or from the path
+ * on its own (`beforeExercise` false).
  */
 export function TuningScreen(props: {
   profileId: string
   a4Hz: number
   skipTuning: boolean
+  beforeExercise: boolean
   onBack: () => void
   onDone: () => void
 }) {
-  const { profileId, a4Hz, onBack, onDone } = props
+  const { profileId, a4Hz, beforeExercise, onBack, onDone } = props
   const { t, format } = useI18n()
   const f = format(false)
   const db = useDb()
-  const { status, error, reading, start } = useTuner(a4Hz)
+  const { status, error, reading, tuned, start } = useTuner(a4Hz)
   const [skipTuning, setSkipTuning] = useState(props.skipTuning)
+  const allTuned = allStringsTuned(tuned)
+
+  // Saved once per visit, when the fourth string is done.
+  const saved = useRef(false)
+  useEffect(() => {
+    if (!allTuned || saved.current) return
+    saved.current = true
+    void updateProfile(db, profileId, { tunedAt: Date.now() }, Date.now())
+  }, [allTuned, db, profileId])
 
   const changeSkip = (checked: boolean) => {
     setSkipTuning(checked)
@@ -45,17 +57,29 @@ export function TuningScreen(props: {
         {OPEN_STRING_MIDI.map((midi) => {
           const current = reading?.midi === midi
           const inTune = current && Math.abs(reading.cents) <= TUNING_GREEN_CENTS
+          const done = tuned.done.includes(midi)
           return (
             <li
               key={midi}
-              className={`tuning-string${current ? ' tuning-string-current' : ''}${inTune ? ' tuning-string-green' : ''}`}
+              className={`tuning-string${current ? ' tuning-string-current' : ''}${inTune ? ' tuning-string-green' : ''}${done ? ' tuning-string-done' : ''}`}
               aria-current={current ? 'true' : undefined}
             >
               {f.note(midi)}
+              {done && (
+                <span className="tuning-check" role="img" aria-label={t.tuning.tuned}>
+                  ✓
+                </span>
+              )}
             </li>
           )
         })}
       </ul>
+
+      {allTuned && (
+        <p className="panel tuning-all-done" role="status">
+          {t.tuning.allTuned}
+        </p>
+      )}
 
       {status === 'running' && <TunerNeedle reading={reading} />}
 
@@ -79,12 +103,23 @@ export function TuningScreen(props: {
           <input type="checkbox" checked={skipTuning} onChange={(e) => changeSkip(e.target.checked)} />
           {t.tuning.dontShowAgain}
         </label>
-        <button type="button" className={status === 'running' ? 'primary' : undefined} onClick={onDone}>
-          {status === 'running' ? t.tuning.ready : t.tuning.skip}
+        <button type="button" className={status === 'running' || allTuned ? 'primary' : undefined} onClick={onDone}>
+          {doneLabel(t.tuning, beforeExercise, status === 'running', allTuned)}
         </button>
       </div>
     </main>
   )
+}
+
+function doneLabel(
+  m: { skip: string; ready: string; continue: string; done: string },
+  beforeExercise: boolean,
+  listening: boolean,
+  allTuned: boolean,
+): string {
+  if (!beforeExercise) return m.done
+  if (allTuned) return m.continue
+  return listening ? m.ready : m.skip
 }
 
 /** Like the practice needle, but against the nearest open string with only a ±5 cent green band. */

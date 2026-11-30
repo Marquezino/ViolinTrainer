@@ -26,6 +26,8 @@ export interface Profile {
   yellowCents: number
   locale: Locale
   skipTuning: boolean
+  /** When all four strings were last tuned on the tuning screen; missing or null if never. */
+  tunedAt?: number | null
   /** Missing on players saved before these settings existed: read them with `hintModes`. */
   noteNameHint?: HintMode
   fingeringHint?: HintMode
