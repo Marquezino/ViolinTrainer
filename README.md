@@ -1,5 +1,11 @@
 # Violin Trainer
 
+[![Tests](https://img.shields.io/github/actions/workflow/status/Marquezino/ViolinTrainer/ci.yml?branch=main&label=tests)](https://github.com/Marquezino/ViolinTrainer/actions/workflows/ci.yml?query=branch%3Amain)
+[![Open the app](https://img.shields.io/badge/app-open%20in%20browser-2ea44f)](https://marquezino.github.io/ViolinTrainer/)
+[![License: MIT](https://img.shields.io/github/license/Marquezino/ViolinTrainer)](LICENSE)
+[![Languages: English, Português](https://img.shields.io/badge/languages-English%20%7C%20Portugu%C3%AAs-blue)](#running-it)
+[![Node 24+](https://img.shields.io/badge/node-%E2%89%A5%2024-339933?logo=node.js&logoColor=white)](.node-version)
+
 A practice app for beginner violinists that runs in the browser. You write an exercise in [ABC notation](https://en.wikipedia.org/wiki/ABC_notation), see it as sheet music, and play it on your violin. The app listens through the microphone and moves on only when you play the right note in tune (wait mode). It shows a tuning needle, green, yellow or red feedback, fading fingering hints, and stars at the end. Each learner has a profile with a learning path of built-in units that unlock as stars are earned, two streaks, a daily minutes goal, a weekly family leaderboard, and a tuning screen before practice.
 
 **Status:** early. The core practice loop works, has been checked by hand with a real violin, and is covered by unit and end-to-end tests with generated tones. Profiles, the learning path, streaks and backups work. The parent area (PIN) and the exercise editor come next.
