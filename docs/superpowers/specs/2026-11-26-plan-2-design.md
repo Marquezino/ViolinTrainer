@@ -148,7 +148,7 @@ A **goal day** is one where the profile's active minutes reach that day's goal.
 
 ### 6.5 Stars and unlocking
 
-As in v1 spec §8.2: best stars per exercise are kept, and the next exercise unlocks at 2 stars or more. Order runs through the path: the first exercise of a unit unlocks when the last exercise of the previous unit has 2 stars. The first exercise of the first visible unit is always unlocked. In 2b a parent can unlock any exercise for a profile.
+As in v1 spec §8.2: best stars per exercise are kept, and the next exercise unlocks at 2 stars or more. Order runs through the path: the first exercise of a unit unlocks when the last exercise of the previous unit has 2 stars. The first exercise of the first visible unit is always unlocked. A unit can also be marked to start unlocked (`startsUnlocked`), so its first exercise is open from the start: the two built-in units, First steps and Traditional tunes (which starts with Twinkle), are marked this way, so Traditional tunes can be started before First steps is finished. Units are not marked by default, so a later, harder unit waits for the one before it (decided by the user, 2026-11-30). "Next" still suggests the first unlocked exercise below 2 stars in path order. In 2b a parent can unlock any exercise for a profile.
 
 **Nothing ever locks again** (builder's question, settled by Claude). An exercise is unlocked for a profile if any of these hold:
 - the profile has any attempt on it;

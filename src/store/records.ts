@@ -64,6 +64,11 @@ export interface Unit {
   order: number
   source: UnitSource
   sourceVersion: number | null
+  /**
+   * The first exercise is open from the start instead of waiting for the unit before it.
+   * Missing (units saved before it existed) means false.
+   */
+  startsUnlocked?: boolean
   createdAt: number
   updatedAt: number
   deletedAt: number | null

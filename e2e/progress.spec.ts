@@ -33,6 +33,11 @@ test('first visit shows the empty picker and adding a player opens their path', 
   await expect(page.getByRole('heading', { name: 'First steps' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Open strings' })).toBeEnabled()
   await expect(page.getByRole('button', { name: 'A string: fingers 0 to 3' })).toBeDisabled()
+  // Traditional tunes starts unlocked: Twinkle is open at once, the tune after it waits for its stars.
+  const traditional = page.getByRole('region', { name: 'Traditional tunes' })
+  await expect(traditional.getByRole('button').first()).toHaveAccessibleName(/^Twinkle, Twinkle, Little Star/)
+  await expect(traditional.getByRole('button').first()).toBeEnabled()
+  await expect(traditional.getByRole('button').nth(1)).toBeDisabled()
   await expect(todayTime(page)).toHaveText('0:00 of 10 min')
   expect(errors).toEqual([])
 })

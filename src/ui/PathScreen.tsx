@@ -61,12 +61,12 @@ export function PathScreen(props: {
   }, [data])
 
   if (!data) return null
-  const { profile, history, units, exercises, path } = data
+  const { profile, history, units, exercises, path, unitPaths } = data
   if (!profile) return null
 
   const today = localDay(Date.now())
   const best = bestStars(history.attempts)
-  const unlocked = unlockedExercises(path, history.attempts, data.manualUnlocks)
+  const unlocked = unlockedExercises(unitPaths, history.attempts, data.manualUnlocks)
   const next = nextToPlay(path, unlocked, best)
   const todayMs = activeMsByDay(history.attempts).get(today) ?? 0
   const goalMinutes = goalMinutesOn(history.goals, today)
@@ -115,8 +115,8 @@ export function PathScreen(props: {
         const items = exercises.filter((e) => e.unitId === unit.id)
         if (items.length === 0) return null
         return (
-          <section key={unit.id} className="unit">
-            <h2>{unitTitle(t, unit)}</h2>
+          <section key={unit.id} className="unit" aria-labelledby={`unit-${unit.id}`}>
+            <h2 id={`unit-${unit.id}`}>{unitTitle(t, unit)}</h2>
             <ul className="path-list">
               {items.map((exercise) => {
                 const open = unlocked.has(exercise.id)

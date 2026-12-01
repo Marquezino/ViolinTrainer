@@ -1,7 +1,9 @@
 // The built-in units. Ids are fixed so a new app version can update a unit in
 // place: bump `version` whenever its exercise list (or order) changes. A fix to
 // a melody or title in samples.ts needs no bump: the sync updates the stored
-// exercise in place whenever its ABC or title differs from the code.
+// exercise in place whenever its ABC or title differs from the code. To move an
+// exercise to another unit, bump both units: the exercise keeps its id, so its
+// stars and runs stay attached.
 import { SAMPLE_EXERCISES, type SampleId } from './samples'
 
 export type BuiltinUnitId = 'first-steps' | 'traditional-tunes'
@@ -10,6 +12,11 @@ export interface BuiltinUnit {
   id: string
   key: BuiltinUnitId
   version: number
+  /**
+   * Whether the unit's first exercise is open from the start, or waits for the unit before it
+   * (e.g. a later, harder unit). Stored with the unit, so changing it needs a version bump.
+   */
+  startsUnlocked: boolean
   exercises: readonly SampleId[]
 }
 
@@ -17,14 +24,19 @@ export const BUILTIN_UNITS: readonly BuiltinUnit[] = [
   {
     id: 'builtin-unit:first-steps',
     key: 'first-steps',
-    version: 1,
-    exercises: ['open-strings', 'a-string-fingers', 'd-major-scale', 'repeated-notes', 'twinkle'],
+    // v2: twinkle moved to the start of Traditional tunes.
+    version: 2,
+    startsUnlocked: true,
+    exercises: ['open-strings', 'a-string-fingers', 'd-major-scale', 'repeated-notes'],
   },
   {
     id: 'builtin-unit:traditional-tunes',
     key: 'traditional-tunes',
-    version: 1,
+    // v2: twinkle moved here from First steps, and the unit can be started before First steps is done.
+    version: 2,
+    startsUnlocked: true,
     exercises: [
+      'twinkle',
       'lightly-row',
       'song-of-the-wind',
       'go-tell-aunt-rhody',
