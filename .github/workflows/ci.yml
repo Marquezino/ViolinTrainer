@@ -49,9 +49,14 @@ jobs:
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
       # The unit-test coverage report and its README badge are published with the app, at /coverage/.
-      - run: npm run coverage
-      - run: node scripts/coverage-badge.ts coverage/coverage-summary.json coverage/badge.json
-      - run: cp -rf coverage dist/coverage
+      # The tests already passed in `check`: if the report fails, the app is still deployed without it.
+      - id: coverage
+        run: npm run coverage
+        continue-on-error: true
+      - if: steps.coverage.outcome == 'success'
+        run: |
+          node scripts/coverage-badge.ts coverage/coverage-summary.json coverage/badge.json
+          cp -rf coverage dist/coverage
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist

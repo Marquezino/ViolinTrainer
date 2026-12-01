@@ -13,7 +13,7 @@
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "test": "vitest run",
-    "coverage": "vitest run --coverage",
+    "coverage": "vitest run --coverage --testTimeout=30000",
     "e2e": "node e2e/generate-fixtures.ts && playwright test"
   },
   "dependencies": {
