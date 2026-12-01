@@ -36,7 +36,8 @@ export default defineConfig({
   define: { __BUILD_INFO__: JSON.stringify(BUILD_INFO) },
   test: {
     include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'],
-    // `npm run coverage`: unit tests only. The screens are mostly covered by the Playwright tests,
+    // `npm run coverage`: unit tests only, with a 30 s test timeout there because measuring slows the
+    // property tests down several times (one took over 5 s on the CI runner). The screens are mostly covered by the Playwright tests,
     // which this does not measure, so src/ui reads lower than it is tested.
     coverage: {
       provider: 'v8',
