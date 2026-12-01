@@ -24,9 +24,21 @@ export function bestStarsSum(best: Map<string, Stars>): number {
   return sum
 }
 
-/** `path` is the visible exercise ids in order, deleted ones left out. */
+/** One visible unit of the path: its visible exercise ids in order, deleted ones left out. */
+export interface PathUnit {
+  exercises: readonly string[]
+  /** The unit's first exercise is open from the start instead of waiting for the unit before it. */
+  startsUnlocked: boolean
+}
+
+/**
+ * `units` is the visible units in path order. The next exercise unlocks at UNLOCK_STARS on the one
+ * before it, and this runs across units: a unit's first exercise opens when the last exercise
+ * before it has 2 stars. The very first exercise, and the first of a unit that starts unlocked,
+ * are always open.
+ */
 export function unlockedExercises(
-  path: readonly string[],
+  units: readonly PathUnit[],
   attempts: readonly Attempt[],
   manualUnlocks: readonly string[],
 ): Set<string> {
@@ -34,20 +46,25 @@ export function unlockedExercises(
   const played = new Set(attempts.map((a) => a.exerciseId))
   const manual = new Set(manualUnlocks)
   const unlocked = new Set<string>()
-  path.forEach((id, i) => {
-    if (
-      i === 0 ||
-      (best.get(path[i - 1]) ?? 0) >= UNLOCK_STARS ||
-      played.has(id) ||
-      manual.has(id)
-    ) {
-      unlocked.add(id)
-    }
-  })
+  let previous: string | null = null
+  for (const unit of units) {
+    unit.exercises.forEach((id, i) => {
+      if (
+        previous === null ||
+        (i === 0 && unit.startsUnlocked) ||
+        (best.get(previous) ?? 0) >= UNLOCK_STARS ||
+        played.has(id) ||
+        manual.has(id)
+      ) {
+        unlocked.add(id)
+      }
+      previous = id
+    })
+  }
   return unlocked
 }
 
-/** The first unlocked exercise not yet at 2 stars, else the last unlocked one. */
+/** The first unlocked exercise not yet at 2 stars, in path order (all units in a row), else the last unlocked one. */
 export function nextToPlay(
   path: readonly string[],
   unlocked: ReadonlySet<string>,

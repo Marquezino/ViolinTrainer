@@ -55,6 +55,7 @@ export async function syncBuiltinUnits(
         order: stored?.order ?? order,
         source: 'builtin',
         sourceVersion: unit.version,
+        startsUnlocked: unit.startsUnlocked,
         createdAt: stored?.createdAt ?? now,
         updatedAt: now,
         deletedAt: stored?.deletedAt ?? null,

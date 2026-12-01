@@ -33,7 +33,8 @@ const exercise = (id: string, unitId: string, order: number, deletedAt: number |
 })
 
 test('loadPath orders units and exercises and hides deleted ones', async () => {
-  await db.units.bulkAdd([unit('u2', 2), unit('gone', 0, 5), unit('u1', 1)])
+  // u1 has no startsUnlocked, like units saved before it existed: read as false.
+  await db.units.bulkAdd([{ ...unit('u2', 2), startsUnlocked: true }, unit('gone', 0, 5), unit('u1', 1)])
   await db.exercises.bulkAdd([
     exercise('u2-b', 'u2', 1),
     exercise('u2-a', 'u2', 0),
@@ -42,12 +43,16 @@ test('loadPath orders units and exercises and hides deleted ones', async () => {
     exercise('u1-a', 'u1', 0),
     exercise('gone-a', 'gone', 0),
   ])
-  const { units, exercises, path } = await loadPath(db)
+  const { units, exercises, path, unitPaths } = await loadPath(db)
   expect(units.map((u) => u.id)).toEqual(['u1', 'u2'])
   expect(exercises.map((e) => e.id)).toEqual(['u1-a', 'u1-c', 'u2-a', 'u2-b'])
   expect(path).toEqual(['u1-a', 'u1-c', 'u2-a', 'u2-b'])
+  expect(unitPaths).toEqual([
+    { exercises: ['u1-a', 'u1-c'], startsUnlocked: false },
+    { exercises: ['u2-a', 'u2-b'], startsUnlocked: true },
+  ])
 })
 
 test('loadPath with no units is empty', async () => {
-  expect(await loadPath(db)).toEqual({ units: [], exercises: [], path: [] })
+  expect(await loadPath(db)).toEqual({ units: [], exercises: [], path: [], unitPaths: [] })
 })
