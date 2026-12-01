@@ -13,6 +13,7 @@
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "test": "vitest run",
+    "coverage": "vitest run --coverage",
     "e2e": "node e2e/generate-fixtures.ts && playwright test"
   },
   "dependencies": {
@@ -30,6 +31,7 @@
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
     "@vitejs/plugin-react": "^6.1.1",
+    "@vitest/coverage-v8": "^5.0.5",
     "fast-check": "^4.10.2",
     "typescript": "~6.0.2",
     "vite": "^8.3.0",
