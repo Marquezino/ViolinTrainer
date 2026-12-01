@@ -35,7 +35,16 @@ export default defineConfig({
   // version.json carries the same data.
   define: { __BUILD_INFO__: JSON.stringify(BUILD_INFO) },
   test: {
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'],
+    // `npm run coverage`: unit tests only. The screens are mostly covered by the Playwright tests,
+    // which this does not measure, so src/ui reads lower than it is tested.
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/*.test.ts', 'src/test-support/**', 'src/**/*.d.ts', 'src/main.tsx'],
+      reporter: ['text-summary', 'html', 'json-summary'],
+      reportsDirectory: 'coverage',
+    },
     // A zone with daylight saving, so day arithmetic is tested across DST changes.
     env: { TZ: 'America/New_York' },
   },

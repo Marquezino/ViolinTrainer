@@ -27,6 +27,7 @@ This repository is public, and Beads issues and memories are pushed to it too (`
 npm install          # Node >= 24 (see .node-version)
 npm run dev          # dev server, usually http://localhost:5173
 npm test             # unit tests (Vitest)
+npm run coverage     # unit tests + coverage report (coverage/index.html)
 npm run typecheck
 npm run build
 npm run e2e          # Playwright end-to-end tests with a fake microphone
