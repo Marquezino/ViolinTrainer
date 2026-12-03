@@ -100,6 +100,28 @@ describe('NoteTracker', () => {
     expect(play(withGain(violin(A4, 2500), gainDb))).toHaveLength(2)
   })
 
+  // A real bow's level jitters, so a bow change's fade crosses the dip line more than once. A brief
+  // crossing must not make the tracker forget the louder levels before it.
+  test.each([
+    [8, 150],
+    [10, 150],
+    [8, 80],
+  ])('the same note twice, joined by a jittery bow change falling %i dB over %i ms, gives two events', (depthDb, fallMs) => {
+    for (let seed = 1; seed <= 20; seed++) {
+      let state = seed * 9301
+      const jitter = Array.from({ length: 200 }, () => ((state = (state * 9301 + 49297) % 233280) / 233280) * 4 - 2)
+      const gainDb = (t: number) => {
+        const j = jitter[Math.floor(t / 15) % jitter.length] // ±2 dB, new value every 15 ms
+        if (t < 600) return j
+        if (t < 600 + fallMs) return j - (depthDb * (t - 600)) / fallMs
+        if (t < 640 + fallMs) return j - depthDb
+        if (t < 680 + fallMs) return j - depthDb * (1 - (t - 640 - fallMs) / 40)
+        return j
+      }
+      expect(play(withGain(violin(A4, 1300 + fallMs), gainDb)), `seed ${seed}`).toHaveLength(2)
+    }
+  })
+
   test('a short blip is ignored', () => {
     expect(play(concat(silence(100), violin(A4, 60), silence(100)))).toHaveLength(0)
   })

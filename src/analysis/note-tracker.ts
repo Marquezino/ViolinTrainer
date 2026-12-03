@@ -266,7 +266,8 @@ export class NoteTracker {
       return false
     }
     const recovered = s.dipped
-    if (s.dipRefDb !== null) s.levels = []
+    // Keep the level history: a slow fade jitters across the dip line, and forgetting the louder
+    // levels before a brief crossing would make the real bow change that follows look like no dip.
     s.dipRefDb = null
     s.dipSinceMs = null
     s.dipped = false
